@@ -1,0 +1,79 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Campus Live Map - CampusFind{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Campus Live Map</h1>
+        <p class="text-muted small mb-0">
+            Markers show the last-seen or reported location on campus.
+            <span class="badge bg-danger-subtle text-danger ms-1">Red = Lost</span>
+            <span class="badge bg-success-subtle text-success ms-1">Green = Found</span>
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-outline-primary btn-sm" id="mapLocateMeBtn">
+            <i class="bi bi-crosshair me-1"></i>Get Current Location
+        </button>
+        <a href="{{ url_for('main.report_lost') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Report Lost
+        </a>
+        <a href="{{ url_for('main.report_found') }}" class="btn btn-outline-success btn-sm">
+            <i class="bi bi-box-seam me-1"></i>Report Found
+        </a>
+    </div>
+</div>
+
+<!-- Filters Bar -->
+<div class="card border-0 shadow-sm mb-3">
+    <div class="card-body py-2 px-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+        <div class="btn-group btn-group-sm" role="group" aria-label="Filter by item type">
+            <button type="button" class="btn btn-primary active cf-type-filter" data-type="all">All Items</button>
+            <button type="button" class="btn btn-outline-danger cf-type-filter" data-type="lost">Lost Only</button>
+            <button type="button" class="btn btn-outline-success cf-type-filter" data-type="found">Found Only</button>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+            <label for="mapCategoryFilter" class="small text-muted mb-0">Category:</label>
+            <select id="mapCategoryFilter" class="form-select form-select-sm" style="width: 170px;">
+                <option value="all">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+            </select>
+            <span class="small text-muted ms-2" id="mapMarkerCount">{{ markers|length }} shown</span>
+        </div>
+    </div>
+</div>
+
+<div id="mapGeoStatus" class="small text-muted mb-2"></div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-2 p-md-3">
+        <div id="campusLiveMap" class="rounded-3 border" style="height: 540px; width: 100%;">
+            {% if not google_maps_api_key %}
+                <div class="h-100 d-flex flex-column align-items-center justify-content-center text-center p-4 text-muted">
+                    <i class="bi bi-map fs-1 mb-2 opacity-50"></i>
+                    <p class="mb-1 fw-semibold">Google Maps API Key Required</p>
+                    <p class="small mb-0">
+                        Set <code>GOOGLE_MAPS_API_KEY</code> in <code>.env</code> to render the interactive campus map.
+                        ({{ markers|length }} active pinned item(s) in MySQL)
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.CAMPUS_MARKERS = {{ markers | tojson }};
+    window.CAMPUS_CENTER = {{ campus_center | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/campus_map.js') }}"></script>
+{% if google_maps_api_key %}
+<script async defer src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&callback=initCampusLiveMap"></script>
+{% endif %}
+{% endblock %}

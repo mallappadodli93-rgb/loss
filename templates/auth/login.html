@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Login - CampusFind{% endblock %}
+{% block main_class %}cf-auth-wrapper flex-grow-1 d-flex align-items-center py-5{% endblock %}
+
+{% block content %}
+<div class="cf-bg-illustration" aria-hidden="true">
+    <div class="cf-blob cf-blob-1"></div>
+    <div class="cf-blob cf-blob-2"></div>
+    <div class="cf-blob cf-blob-3"></div>
+</div>
+
+<div class="container position-relative z-1">
+    <div class="row justify-content-center">
+        <div class="col-11 col-sm-9 col-md-7 col-lg-5">
+            <div class="cf-glass-card p-4 p-md-5 cf-animate-in">
+                <div class="text-center mb-4">
+                    <div class="cf-brand-badge mx-auto mb-3">
+                        <i class="bi bi-geo-alt-fill fs-3 text-white"></i>
+                    </div>
+                    <h2 class="fw-bold cf-heading mb-1">Welcome Back</h2>
+                    <p class="text-muted small mb-0">Sign in to CampusFind with your Email or USN</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.login') }}" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label for="identifier" class="form-label fw-medium">Email or USN</label>
+                        <div class="input-group">
+                            <span class="input-group-text cf-input-icon"><i class="bi bi-person-badge"></i></span>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="identifier"
+                                name="identifier"
+                                value="{{ identifier or '' }}"
+                                placeholder="e.g. 1MS21CS001 or student@college.edu"
+                                required
+                                autofocus
+                            >
+                        </div>
+                        <div class="invalid-feedback">Please enter your Email or USN.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="password" class="form-label fw-medium">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text cf-input-icon"><i class="bi bi-lock"></i></span>
+                            <input
+                                type="password"
+                                class="form-control"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                required
+                            >
+                            <button class="btn btn-outline-secondary cf-toggle-pw" type="button" data-target="password" aria-label="Toggle password visibility">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback">Please enter your password.</div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="remember_me" name="remember_me">
+                            <label class="form-check-label small text-muted" for="remember_me">
+                                Remember me
+                            </label>
+                        </div>
+                        <a href="{{ url_for('auth.forgot_password') }}" class="small text-decoration-none cf-link">
+                            Forgot password?
+                        </a>
+                    </div>
+
+                    <button type="submit" class="btn cf-btn-primary w-100 py-2 fw-semibold">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Login
+                    </button>
+                </form>
+
+                <hr class="my-4 opacity-25">
+
+                <p class="text-center small text-muted mb-0">
+                    New to CampusFind?
+                    <a href="{{ url_for('auth.register') }}" class="fw-semibold text-decoration-none cf-link">
+                        Create an account
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}
