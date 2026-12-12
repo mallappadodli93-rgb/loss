@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
-    const savedTheme = localStorage.getItem("cf_theme") || "light";
+    const savedTheme = localStorage.getItem("cf_theme") || "dark";
     applyTheme(savedTheme);
 
     if (themeToggleBtn) {
