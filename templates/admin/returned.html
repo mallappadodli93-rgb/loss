@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Returned Items - Admin - CampusFind{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Returned Items ({{ total }})</h1>
+        <p class="text-muted small mb-0">Monitor successfully recovered and returned items.</p>
+    </div>
+    <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline-secondary btn-sm">Back to Admin Panel</a>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        {% if items %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Item</th>
+                            <th>Type</th>
+                            <th>Reporter</th>
+                            <th>Location</th>
+                            <th class="pe-4">Reported Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                            <tr>
+                                <td class="ps-4 fw-semibold">{{ item.title }}</td>
+                                <td class="text-capitalize small">{{ item.item_type }}</td>
+                                <td class="small">{{ item.reporter_name }} ({{ item.reporter_usn }})</td>
+                                <td class="small text-muted">{{ item.location_name }}</td>
+                                <td class="pe-4 small">{{ item.reported_date }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5 text-muted">No returned items recorded yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

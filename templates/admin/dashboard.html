@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - CampusFind{% endblock %}
+
+{% block content %}
+<div class="p-4 mb-4 bg-white rounded-4 shadow-sm border border-primary-subtle">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <span class="badge text-white mb-2" style="background-color: #6f42c1;">Administrator</span>
+            <h1 class="h3 fw-bold mb-1">Admin Control Panel</h1>
+            <p class="text-muted small mb-0">Signed in as <strong>{{ user_name }}</strong></p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary btn-sm">Overview &amp; Claims</a>
+            <a href="{{ url_for('admin.students') }}" class="btn btn-outline-primary btn-sm">Students</a>
+            <a href="{{ url_for('admin.items') }}" class="btn btn-outline-primary btn-sm">All Reports</a>
+            <a href="{{ url_for('admin.returned_items') }}" class="btn btn-outline-success btn-sm">Returned Items</a>
+            <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm">Logout</a>
+        </div>
+    </div>
+</div>
+
+<!-- Activity Statistics -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-4 col-xl">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted fw-semibold">Registered Students</div>
+                <div class="h3 fw-bold text-primary mb-0">{{ stats.total_students }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted fw-semibold">Lost Reports</div>
+                <div class="h3 fw-bold text-danger mb-0">{{ stats.total_lost }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-4 col-xl">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted fw-semibold">Found Reports</div>
+                <div class="h3 fw-bold text-info mb-0">{{ stats.total_found }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-6 col-xl">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted fw-semibold">Returned Items</div>
+                <div class="h3 fw-bold text-success mb-0">{{ stats.total_returned }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-muted fw-semibold">Pending Claims</div>
+                <div class="h3 fw-bold text-warning mb-0">{{ stats.pending_claims }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Ownership Claims Table -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white py-3">
+        <h5 class="fw-bold mb-0"><i class="bi bi-shield-check text-primary me-2"></i>Ownership Claims</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if claims %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4">Item</th>
+                            <th>Claimant</th>
+                            <th>Identifying Details</th>
+                            <th>Status</th>
+                            <th class="pe-4">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in claims %}
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="fw-semibold">{{ c.item_title }}</div>
+                                    <div class="small text-muted">{{ c.item_type|title }} &bull; {{ c.location_name }}</div>
+                                </td>
+                                <td>
+                                    <div class="fw-medium">{{ c.claimant_name }}</div>
+                                    <div class="small text-muted">{{ c.claimant_usn }}</div>
+                                </td>
+                                <td class="small" style="max-width: 260px;">{{ c.identifying_details }}</td>
+                                <td>
+                                    <span class="badge {% if c.status == 'returned' %}bg-success{% elif c.status == 'verified' %}bg-info{% elif c.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %} text-capitalize">
+                                        {{ c.status }}
+                                    </span>
+                                </td>
+                                <td class="pe-4">
+                                    <div class="d-flex flex-wrap gap-1">
+                                        {% if c.status == 'pending' %}
+                                            <form method="POST" action="{{ url_for('main.verify_claim', claim_id=c.id) }}">
+                                                <button type="submit" class="btn btn-info btn-sm text-white">Verify</button>
+                                            </form>
+                                        {% endif %}
+                                        {% if c.status in ('pending', 'verified') %}
+                                            <form method="POST" action="{{ url_for('main.return_claim', claim_id=c.id) }}">
+                                                <button type="submit" class="btn btn-success btn-sm">Returned</button>
+                                            </form>
+                                            <form method="POST" action="{{ url_for('main.reject_claim', claim_id=c.id) }}">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-5 text-muted">No ownership claims submitted yet.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}CampusFind - College Campus Lost & Found Portal{% endblock %}
+{% block main_class %}flex-grow-1{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="cf-hero-section py-5">
+    <div class="container py-lg-4">
+        <div class="row align-items-center g-5">
+            <div class="col-12 col-lg-6 cf-animate-in">
+                <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2 mb-3 fw-semibold">
+                    <i class="bi bi-stars me-1"></i>Built for College Campuses
+                </span>
+                <h1 class="display-4 fw-bold mb-3 lh-sm">
+                    Lost something on campus? <span class="cf-heading">Find it faster.</span>
+                </h1>
+                <p class="lead text-muted mb-4">
+                    CampusFind connects students to report lost &amp; found belongings, pin last-seen locations on an interactive campus map, and verify ownership securely.
+                </p>
+                <div class="d-flex flex-wrap gap-3">
+                    {% if session.get('user_id') %}
+                        <a href="{{ url_for('main.dashboard') }}" class="btn cf-btn-primary btn-lg px-4 fw-semibold">
+                            <i class="bi bi-speedometer2 me-2"></i>Go to Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('auth.register') }}" class="btn cf-btn-primary btn-lg px-4 fw-semibold">
+                            <i class="bi bi-person-plus me-2"></i>Get Started
+                        </a>
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-lg px-4 fw-semibold">
+                            <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-6 text-center">
+                <div class="cf-3d-card p-4 p-md-5 bg-body rounded-4 shadow-lg border position-relative">
+                    <svg viewBox="0 0 360 220" class="w-100" style="max-height: 220px;" aria-label="CampusFind Map Illustration">
+                        <defs>
+                            <linearGradient id="cfGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#2563eb"/>
+                                <stop offset="100%" stop-color="#7c3aed"/>
+                            </linearGradient>
+                        </defs>
+                        <rect x="10" y="10" width="340" height="200" rx="18" fill="#eef2ff"/>
+                        <path d="M30 160 Q110 80 180 120 T330 60" stroke="#93c5fd" stroke-width="6" fill="none" stroke-dasharray="10 6"/>
+                        <circle cx="110" cy="115" r="14" fill="#ef4444"/>
+                        <circle cx="245" cy="90" r="14" fill="#10b981"/>
+                        <circle cx="180" cy="120" r="22" fill="url(#cfGrad)"/>
+                        <text x="180" y="126" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="bold">CF</text>
+                    </svg>
+                    <div class="d-flex justify-content-around mt-3 pt-3 border-top small text-muted">
+                        <span><i class="bi bi-geo-alt-fill text-danger me-1"></i>Lost Pin</span>
+                        <span><i class="bi bi-geo-alt-fill text-success me-1"></i>Found Pin</span>
+                        <span><i class="bi bi-shield-check text-primary me-1"></i>Verified Claims</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5 bg-body-tertiary border-top">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="fw-bold">How CampusFind Works</h2>
+            <p class="text-muted">Three simple steps to recover lost belongings on campus.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-12 col-md-4">
+                <div class="card cf-3d-card border-0 shadow-sm h-100 p-3">
+                    <div class="card-body">
+                        <div class="cf-stat-icon bg-primary-subtle text-primary mb-3">
+                            <i class="bi bi-megaphone fs-4"></i>
+                        </div>
+                        <h5 class="fw-bold">1. Report &amp; Pin</h5>
+                        <p class="text-muted small mb-0">Submit a lost or found item with photos and pin the exact campus location using GPS or Google Maps.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="card cf-3d-card border-0 shadow-sm h-100 p-3">
+                    <div class="card-body">
+                        <div class="cf-stat-icon bg-info-subtle text-info mb-3">
+                            <i class="bi bi-stars fs-4"></i>
+                        </div>
+                        <h5 class="fw-bold">2. Smart Matching</h5>
+                        <p class="text-muted small mb-0">Our matching engine compares item names, categories, descriptions, and locations to alert you of matches.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12 col-md-4">
+                <div class="card cf-3d-card border-0 shadow-sm h-100 p-3">
+                    <div class="card-body">
+                        <div class="cf-stat-icon bg-success-subtle text-success mb-3">
+                            <i class="bi bi-shield-check fs-4"></i>
+                        </div>
+                        <h5 class="fw-bold">3. Verify &amp; Recover</h5>
+                        <p class="text-muted small mb-0">Submit private identifying details to claim ownership. Admins verify claims and mark items as Returned.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

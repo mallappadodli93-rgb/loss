@@ -1,0 +1,139 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}{{ item.title }} - CampusFind{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{{ url_for('main.search_items') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left me-1"></i>Back to Search
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Item Details -->
+    <div class="col-12 col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            {% if item.image_path %}
+                <img src="{{ url_for('main.uploaded_file', filename=item.image_path) }}" class="card-img-top object-fit-cover" style="max-height: 340px;" alt="{{ item.title }}">
+            {% endif %}
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge {% if item.item_type == 'lost' %}bg-danger-subtle text-danger{% else %}bg-info-subtle text-info{% endif %} text-capitalize">
+                        {{ item.item_type }} Item
+                    </span>
+                    <span class="badge bg-secondary-subtle text-secondary">{{ item.category }}</span>
+                    <span class="badge {% if item.status in ('recovered', 'returned') %}bg-success-subtle text-success{% elif item.status == 'verified' %}bg-info-subtle text-info{% elif item.status == 'claim_requested' %}bg-warning-subtle text-warning{% else %}bg-primary-subtle text-primary{% endif %}">
+                        {{ item.status.replace('_', ' ')|title }}
+                    </span>
+                </div>
+
+                <h1 class="h3 fw-bold mb-2">{{ item.title }}</h1>
+                <p class="text-secondary mb-4">{{ item.description }}</p>
+
+                <div class="row g-3 small text-muted border-top pt-3">
+                    <div class="col-sm-6">
+                        <i class="bi bi-geo-alt text-primary me-1"></i><strong>Reported Location:</strong><br>
+                        {{ item.location_name }}
+                    </div>
+                    <div class="col-sm-6">
+                        <i class="bi bi-calendar3 text-primary me-1"></i><strong>Date &amp; Time:</strong><br>
+                        {{ item.reported_date }}{% if item.reported_time %} at {{ item.reported_time }}{% endif %}
+                    </div>
+                    <div class="col-sm-6">
+                        <i class="bi bi-person text-primary me-1"></i><strong>Reported By:</strong><br>
+                        {{ item.reporter_name }}
+                    </div>
+                    <div class="col-sm-6">
+                        <i class="bi bi-shield-lock text-primary me-1"></i><strong>Privacy:</strong><br>
+                        Direct contact details are protected
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secure Contact Request & Possible Matches -->
+    <div class="col-12 col-lg-5 d-flex flex-column gap-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-bottom py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-envelope-paper text-primary me-2"></i>Contact Owner Securely</h5>
+            </div>
+            <div class="card-body p-4">
+                {% if item.user_id == session.get('user_id') or session.get('user_role') == 'admin' %}
+                    <p class="text-muted small mb-3">
+                        {% if item.user_id == session.get('user_id') %}This is your own report.{% else %}Admin view.{% endif %}
+                    </p>
+                    <a href="{{ url_for('main.item_claims', item_id=item.id) }}" class="btn btn-outline-primary btn-sm w-100">
+                        <i class="bi bi-shield-check me-1"></i>Review Ownership Claims
+                    </a>
+                {% else %}
+                    <form method="POST" action="{{ url_for('main.contact_owner', item_id=item.id) }}" class="mb-4">
+                        <div class="mb-3">
+                            <label for="message" class="form-label small fw-medium">Message to {{ item.reporter_name }}</label>
+                            <textarea
+                                class="form-control"
+                                id="message"
+                                name="message"
+                                rows="2"
+                                placeholder="Send a general message..."
+                                required
+                            ></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-outline-primary w-100 btn-sm py-2 fw-semibold">
+                            <i class="bi bi-send me-1"></i>Send Secure Contact Request
+                        </button>
+                    </form>
+
+                    <hr class="my-3">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-patch-check text-success me-1"></i>Claim Ownership</h6>
+                    <form method="POST" action="{{ url_for('main.submit_claim', item_id=item.id) }}">
+                        <div class="mb-3">
+                            <label for="identifying_details" class="form-label small fw-medium">
+                                Identifying Details <span class="text-muted">(kept private)</span>
+                            </label>
+                            <textarea
+                                class="form-control"
+                                id="identifying_details"
+                                name="identifying_details"
+                                rows="3"
+                                placeholder="Provide unique marks, serial number, contents, or proof of ownership..."
+                                required
+                            ></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 btn-sm py-2 fw-semibold">
+                            <i class="bi bi-check2-square me-1"></i>Submit Ownership Claim
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-bottom py-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-stars text-primary me-2"></i>Possible Matches</h5>
+            </div>
+            <div class="card-body">
+                {% if matches %}
+                    <div class="list-group list-group-flush">
+                        {% for m in matches %}
+                            <a href="{{ url_for('main.item_detail', item_id=m.id) }}" class="list-group-item list-group-item-action px-0 py-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-semibold">{{ m.title }}</span>
+                                    <span class="badge bg-success-subtle text-success">{{ m.match_score }}% Match</span>
+                                </div>
+                                <div class="small text-muted">
+                                    {{ m.item_type|title }} &bull; {{ m.category }} &bull; {{ m.location_name }}
+                                </div>
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted small mb-0 text-center py-3">
+                        No genuine matches found in the database yet.
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

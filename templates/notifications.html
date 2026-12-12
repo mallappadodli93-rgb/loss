@@ -1,0 +1,54 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Notifications - CampusFind{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Notifications</h1>
+        <p class="text-muted small mb-0">Stay updated on matching items, ownership claims, and recoveries.</p>
+    </div>
+    {% if notifications %}
+        <form method="POST" action="{{ url_for('main.mark_all_notifications_read') }}">
+            <button type="submit" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-check2-all me-1"></i>Mark All as Read
+            </button>
+        </form>
+    {% endif %}
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+        {% if notifications %}
+            <div class="list-group list-group-flush">
+                {% for note in notifications %}
+                    <div class="list-group-item p-3 p-md-4 {% if not note.is_read %}bg-primary-subtle bg-opacity-10{% endif %}">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                            <div>
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <h6 class="fw-bold mb-0">{{ note.title }}</h6>
+                                    {% if not note.is_read %}
+                                        <span class="badge bg-primary rounded-pill">Unread</span>
+                                    {% endif %}
+                                </div>
+                                <p class="text-muted small mb-1">{{ note.message }}</p>
+                                <small class="text-muted" style="font-size: 0.75rem;">{{ note.created_at }}</small>
+                            </div>
+                            {% if not note.is_read %}
+                                <form method="POST" action="{{ url_for('main.mark_notification_read', notification_id=note.id) }}">
+                                    <button type="submit" class="btn btn-outline-primary btn-sm">Mark as Read</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-bell-slash fs-1 d-block mb-2 opacity-50"></i>
+                You have no notifications yet.
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

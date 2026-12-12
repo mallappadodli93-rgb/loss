@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Register - CampusFind{% endblock %}
+{% block main_class %}cf-auth-wrapper flex-grow-1 d-flex align-items-center py-5{% endblock %}
+
+{% block content %}
+<div class="cf-bg-illustration" aria-hidden="true">
+    <div class="cf-blob cf-blob-1"></div>
+    <div class="cf-blob cf-blob-2"></div>
+    <div class="cf-blob cf-blob-3"></div>
+</div>
+
+<div class="container position-relative z-1">
+    <div class="row justify-content-center">
+        <div class="col-11 col-sm-10 col-md-8 col-lg-6">
+            <div class="cf-glass-card p-4 p-md-5 cf-animate-in">
+                <div class="text-center mb-4">
+                    <div class="cf-brand-badge mx-auto mb-3">
+                        <i class="bi bi-person-plus-fill fs-3 text-white"></i>
+                    </div>
+                    <h2 class="fw-bold cf-heading mb-1">Create Account</h2>
+                    <p class="text-muted small mb-0">Join CampusFind to report and recover lost campus items</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('auth.register') }}" id="registerForm" class="needs-validation" novalidate>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="full_name" class="form-label fw-medium">Full Name</label>
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="full_name"
+                                name="full_name"
+                                value="{{ form_data.get('full_name', '') }}"
+                                placeholder="e.g. Aarav Sharma"
+                                required
+                            >
+                            <div class="invalid-feedback">Full name is required.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="usn" class="form-label fw-medium">USN</label>
+                            <input
+                                type="text"
+                                class="form-control text-uppercase"
+                                id="usn"
+                                name="usn"
+                                value="{{ form_data.get('usn', '') }}"
+                                placeholder="e.g. 1MS21CS001"
+                                required
+                            >
+                            <div class="invalid-feedback">USN is required.</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="email" class="form-label fw-medium">College Email</label>
+                            <input
+                                type="email"
+                                class="form-control"
+                                id="email"
+                                name="email"
+                                value="{{ form_data.get('email', '') }}"
+                                placeholder="student@college.edu"
+                                required
+                            >
+                            <div class="invalid-feedback">Please enter a valid college email.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="department" class="form-label fw-medium">Department</label>
+                            <select class="form-select" id="department" name="department" required>
+                                <option value="" disabled {% if not form_data.get('department') %}selected{% endif %}>Select department</option>
+                                {% set depts = ['Computer Science', 'Information Science', 'Electronics & Communication', 'Mechanical', 'Civil', 'Electrical', 'AI & ML', 'Other'] %}
+                                {% for dept in depts %}
+                                    <option value="{{ dept }}" {% if form_data.get('department') == dept %}selected{% endif %}>{{ dept }}</option>
+                                {% endfor %}
+                            </select>
+                            <div class="invalid-feedback">Please select your department.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label fw-medium">Phone Number</label>
+                            <input
+                                type="tel"
+                                class="form-control"
+                                id="phone"
+                                name="phone"
+                                value="{{ form_data.get('phone', '') }}"
+                                placeholder="e.g. +91 9876543210"
+                                pattern="^\+?[0-9\s\-]{7,15}$"
+                                required
+                            >
+                            <div class="invalid-feedback">Enter a valid phone number (7-15 digits).</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="password" class="form-label fw-medium">Password</label>
+                            <div class="input-group">
+                                <input
+                                    type="password"
+                                    class="form-control"
+                                    id="password"
+                                    name="password"
+                                    placeholder="Min. 6 characters"
+                                    minlength="6"
+                                    required
+                                >
+                                <button class="btn btn-outline-secondary cf-toggle-pw" type="button" data-target="password" aria-label="Toggle password visibility">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback">Password must be at least 6 characters.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="confirm_password" class="form-label fw-medium">Confirm Password</label>
+                            <div class="input-group">
+                                <input
+                                    type="password"
+                                    class="form-control"
+                                    id="confirm_password"
+                                    name="confirm_password"
+                                    placeholder="Re-enter password"
+                                    minlength="6"
+                                    required
+                                >
+                                <button class="btn btn-outline-secondary cf-toggle-pw" type="button" data-target="confirm_password" aria-label="Toggle confirm password visibility">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback" id="confirmPasswordFeedback">Passwords must match.</div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn cf-btn-primary w-100 py-2 fw-semibold mt-4">
+                        <i class="bi bi-check-circle me-2"></i>Create Account
+                    </button>
+                </form>
+
+                <hr class="my-4 opacity-25">
+
+                <p class="text-center small text-muted mb-0">
+                    Already have an account?
+                    <a href="{{ url_for('auth.login') }}" class="fw-semibold text-decoration-none cf-link">
+                        Sign in here
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+{% endblock %}

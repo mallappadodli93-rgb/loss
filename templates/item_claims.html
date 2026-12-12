@@ -1,0 +1,66 @@
+{% extends "layouts/dashboard_base.html" %}
+
+{% block title %}Review Claims - {{ item.title }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Ownership Claims for "{{ item.title }}"</h1>
+        <p class="text-muted small mb-0">Private identifying details are visible only to the reporter and administrators.</p>
+    </div>
+    <a href="{{ url_for('main.item_detail', item_id=item.id) }}" class="btn btn-outline-secondary btn-sm">Back to Item</a>
+</div>
+
+{% if claims %}
+    <div class="row g-3">
+        {% for c in claims %}
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <div>
+                                <h5 class="fw-bold mb-0">{{ c.claimant_name }} <span class="text-muted small">({{ c.claimant_usn }})</span></h5>
+                                <small class="text-muted">Submitted: {{ c.created_at }}</small>
+                            </div>
+                            <span class="badge {% if c.status == 'returned' %}bg-success{% elif c.status == 'verified' %}bg-info{% elif c.status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %} text-capitalize">
+                                {{ c.status }}
+                            </span>
+                        </div>
+
+                        <p class="mb-2"><strong>Identifying Details:</strong> {{ c.identifying_details }}</p>
+                        {% if c.verification_notes %}
+                            <p class="small text-muted mb-2"><strong>Verification Notes:</strong> {{ c.verification_notes }}</p>
+                        {% endif %}
+                        {% if c.recovery_date %}
+                            <p class="small text-success mb-2"><strong>Recovery Date:</strong> {{ c.recovery_date }}</p>
+                        {% endif %}
+
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            {% if session.get('user_role') == 'admin' and c.status == 'pending' %}
+                                <form method="POST" action="{{ url_for('main.verify_claim', claim_id=c.id) }}" class="d-flex gap-2">
+                                    <input type="text" name="verification_notes" class="form-control form-control-sm" placeholder="Verification notes...">
+                                    <button type="submit" class="btn btn-info btn-sm text-white">Verify Ownership</button>
+                                </form>
+                            {% endif %}
+                            {% if c.status in ('pending', 'verified') %}
+                                <form method="POST" action="{{ url_for('main.return_claim', claim_id=c.id) }}">
+                                    <button type="submit" class="btn btn-success btn-sm">Mark Returned</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('main.reject_claim', claim_id=c.id) }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Reject</button>
+                                </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5 text-muted">
+            No ownership claims have been submitted for this item yet.
+        </div>
+    </div>
+{% endif %}
+{% endblock %}
