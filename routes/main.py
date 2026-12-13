@@ -1,5 +1,6 @@
 import os
 import uuid
+from datetime import date, datetime
 from flask import (
     Blueprint,
     render_template,
@@ -97,79 +98,119 @@ def dashboard():
     )
 
 
-@main_bp.route("/report-lost", methods=["GET", "POST"])
-@login_required
-def report_lost():
-    """Render and handle the Report Lost Item form."""
+def _validate_item_form(form, files, item_type):
+    """Validate lost/found item submission fields and return (cleaned_data, errors)."""
+    title = form.get("title", "").strip()
+    category = form.get("category", "").strip()
+    description = form.get("description", "").strip()
+    reported_date = form.get("reported_date", "").strip()
+    reported_time = form.get("reported_time", "").strip()
+    location_name = form.get("location_name", "").strip()
+    raw_lat = form.get("latitude", "").strip()
+    raw_lng = form.get("longitude", "").strip()
+    latitude = _parse_coord(raw_lat)
+    longitude = _parse_coord(raw_lng)
+    contact_details = form.get("contact_details", "").strip()
+
+    errors = []
+    if len(title) < 3 or len(title) > 150:
+        errors.append("Item name must be between 3 and 150 characters.")
+    if category not in ITEM_CATEGORIES:
+        errors.append("Please select a valid item category.")
+    if len(description) < 10:
+        errors.append("Please provide a more detailed item description (at least 10 characters).")
+
+    if not reported_date:
+        errors.append(f"Date {item_type} is required.")
+    else:
+        try:
+            parsed_date = datetime.strptime(reported_date, "%Y-%m-%d").date()
+            if parsed_date > date.today():
+                errors.append(f"Date {item_type} cannot be in the future.")
+        except ValueError:
+            errors.append("Please enter a valid date (YYYY-MM-DD).")
+
+    if len(location_name) < 2:
+        errors.append("Please specify a valid campus location.")
+    if len(contact_details) < 5:
+        errors.append("Please provide valid contact details (at least 5 characters).")
+
+    if raw_lat and (latitude is None or not (-90 <= latitude <= 90)):
+        errors.append("Latitude must be a valid coordinate between -90 and 90.")
+    if raw_lng and (longitude is None or not (-180 <= longitude <= 180)):
+        errors.append("Longitude must be a valid coordinate between -180 and 180.")
+
+    image_filename = None
+    file = files.get("item_image")
+    if file and file.filename:
+        if not _allowed_file(file.filename):
+            errors.append("Invalid image format. Allowed: png, jpg, jpeg, gif, webp.")
+        else:
+            safe_name = secure_filename(file.filename)
+            image_filename = f"{uuid.uuid4().hex}_{safe_name}"
+
+    cleaned = {
+        "title": title,
+        "category": category,
+        "description": description,
+        "reported_date": reported_date,
+        "reported_time": reported_time,
+        "location_name": location_name,
+        "latitude": latitude,
+        "longitude": longitude,
+        "contact_details": contact_details,
+        "image_filename": image_filename,
+        "file": file,
+    }
+    return cleaned, errors
+
+
+def _handle_item_submission(item_type, template_name, active_page):
+    """Shared handler for reporting lost and found items."""
     if request.method == "POST":
-        title = request.form.get("title", "").strip()
-        category = request.form.get("category", "").strip()
-        description = request.form.get("description", "").strip()
-        reported_date = request.form.get("reported_date", "").strip()
-        reported_time = request.form.get("reported_time", "").strip()
-        location_name = request.form.get("location_name", "").strip()
-        latitude = _parse_coord(request.form.get("latitude", ""))
-        longitude = _parse_coord(request.form.get("longitude", ""))
-        contact_details = request.form.get("contact_details", "").strip()
-
-        errors = []
-        if not title:
-            errors.append("Item name is required.")
-        if category not in ITEM_CATEGORIES:
-            errors.append("Please select a valid item category.")
-        if not description:
-            errors.append("Item description is required.")
-        if not reported_date:
-            errors.append("Date lost is required.")
-        if not location_name:
-            errors.append("College campus location is required.")
-        if not contact_details:
-            errors.append("Contact details are required.")
-
-        image_filename = None
-        file = request.files.get("item_image")
-        if file and file.filename:
-            if not _allowed_file(file.filename):
-                errors.append("Invalid image format. Allowed: png, jpg, jpeg, gif, webp.")
-            else:
-                safe_name = secure_filename(file.filename)
-                image_filename = f"{uuid.uuid4().hex}_{safe_name}"
-
+        cleaned, errors = _validate_item_form(request.form, request.files, item_type)
         if errors:
             for err in errors:
                 flash(err, "danger")
             return render_template(
-                "report_lost.html",
+                template_name,
                 categories=ITEM_CATEGORIES,
                 form_data=request.form,
                 google_maps_api_key=current_app.config.get("GOOGLE_MAPS_API_KEY", ""),
-                active_page="report_lost",
+                active_page=active_page,
             )
 
-        if image_filename and file:
-            file.save(os.path.join(current_app.config["UPLOAD_FOLDER"], image_filename))
+        if cleaned["image_filename"] and cleaned["file"]:
+            cleaned["file"].save(
+                os.path.join(current_app.config["UPLOAD_FOLDER"], cleaned["image_filename"])
+            )
 
+<<<<<<< Updated upstream
         strong_match_count = 0
+=======
+        label = "Lost" if item_type == "lost" else "Found"
+>>>>>>> Stashed changes
         try:
             new_item_id = ItemModel.create_item(
                 user_id=session["user_id"],
-                title=title,
-                category=category,
-                description=description,
-                item_type="lost",
-                location_name=location_name,
-                latitude=latitude,
-                longitude=longitude,
-                image_path=image_filename,
-                reported_date=reported_date,
-                reported_time=reported_time,
-                contact_details=contact_details,
+                title=cleaned["title"],
+                category=cleaned["category"],
+                description=cleaned["description"],
+                item_type=item_type,
+                location_name=cleaned["location_name"],
+                latitude=cleaned["latitude"],
+                longitude=cleaned["longitude"],
+                image_path=cleaned["image_filename"],
+                reported_date=cleaned["reported_date"],
+                reported_time=cleaned["reported_time"],
+                contact_details=cleaned["contact_details"],
             )
             NotificationModel.create_notification(
                 session["user_id"],
-                "Lost Item Reported",
-                f"Your lost item report '{title}' at {location_name} has been published.",
+                f"{label} Item Reported",
+                f"Your {item_type} item report '{cleaned['title']}' at {cleaned['location_name']} has been published.",
             )
+<<<<<<< Updated upstream
             new_item = ItemModel.get_item_by_id(new_item_id)
             if new_item:
                 synced = MatchModel.sync_matches_for_item(new_item, notify_strong=True)
@@ -178,37 +219,64 @@ def report_lost():
                     for m in synced
                     if m["match_score"] >= MatchingEngine.STRONG_MATCH_THRESHOLD
                 )
+=======
+            if item_type == "found":
+                new_item = ItemModel.get_item_by_id(new_item_id)
+                if new_item:
+                    for match in ItemModel.find_matches(new_item, min_score=30, limit=5):
+                        if match["user_id"] != session["user_id"]:
+                            NotificationModel.create_notification(
+                                match["user_id"],
+                                f"Possible Match Found: '{cleaned['title']}'",
+                                f"A found item '{cleaned['title']}' ({match['match_score']}% match) was reported near {cleaned['location_name']}.",
+                            )
+>>>>>>> Stashed changes
         except MySQLError:
             flash("Database error while saving your report. Please try again.", "danger")
             return render_template(
-                "report_lost.html",
+                template_name,
                 categories=ITEM_CATEGORIES,
                 form_data=request.form,
                 google_maps_api_key=current_app.config.get("GOOGLE_MAPS_API_KEY", ""),
-                active_page="report_lost",
+                active_page=active_page,
             )
 
+<<<<<<< Updated upstream
         flash("Lost item reported successfully! It is now visible in Lost Items and on the Campus Map.", "success")
         if strong_match_count:
             flash(
                 f"AI Matching found {strong_match_count} strong match(es) for your lost item! View them on your Dashboard.",
                 "info",
             )
+=======
+        flash(
+            f"{label} item reported successfully! It is now visible in Search Items and on the Campus Map.",
+            "success",
+        )
+>>>>>>> Stashed changes
         return redirect(url_for("main.my_reports"))
 
     return render_template(
-        "report_lost.html",
+        template_name,
         categories=ITEM_CATEGORIES,
         form_data={},
         google_maps_api_key=current_app.config.get("GOOGLE_MAPS_API_KEY", ""),
-        active_page="report_lost",
+        active_page=active_page,
     )
+
+
+@main_bp.route("/report-lost", methods=["GET", "POST"])
+@login_required
+def report_lost():
+    """Render and handle the Report Lost Item form."""
+    return _handle_item_submission("lost", "report_lost.html", "report_lost")
 
 
 @main_bp.route("/report-found", methods=["GET", "POST"])
 @login_required
 def report_found():
     """Render and handle the Report Found Item form."""
+<<<<<<< Updated upstream
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         category = request.form.get("category", "").strip()
@@ -312,6 +380,9 @@ def report_found():
         google_maps_api_key=current_app.config.get("GOOGLE_MAPS_API_KEY", ""),
         active_page="report_found",
     )
+=======
+    return _handle_item_submission("found", "report_found.html", "report_found")
+>>>>>>> Stashed changes
 
 
 @main_bp.route("/search")
