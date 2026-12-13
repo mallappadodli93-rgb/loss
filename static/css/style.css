@@ -329,3 +329,20 @@ body,
     box-shadow: 0 12px 28px rgba(59, 130, 246, 0.18) !important;
     border-color: #3b82f6 !important;
 }
+
+/* Responsive improvements for mobile and tablet viewports */
+@media (max-width: 767.98px) {
+    #campusMap,
+    #itemLocationMap {
+        min-height: 260px !important;
+        height: 280px !important;
+    }
+
+    .cf-welcome-banner {
+        padding: 1.25rem !important;
+    }
+
+    .table-responsive .btn {
+        margin-bottom: 0.25rem;
+    }
+}
