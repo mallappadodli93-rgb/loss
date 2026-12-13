@@ -149,10 +149,15 @@ class ClaimModel:
 
     @staticmethod
     def reject_claim(claim_id, verification_notes=""):
-        """Reject a claim."""
+        """Reject a claim and reopen the item if no other pending claims remain."""
         conn = get_db_connection()
-        cursor = conn.cursor()
+        cursor = conn.cursor(dictionary=True)
         try:
+            cursor.execute(
+                "SELECT item_id FROM claims WHERE id = %s LIMIT 1",
+                (claim_id,),
+            )
+            claim_row = cursor.fetchone()
             cursor.execute(
                 """
                 UPDATE claims
@@ -161,6 +166,18 @@ class ClaimModel:
                 """,
                 (verification_notes.strip(), claim_id),
             )
+            if claim_row:
+                item_id = claim_row["item_id"]
+                cursor.execute(
+                    "SELECT COUNT(*) AS cnt FROM claims WHERE item_id = %s AND status = 'pending'",
+                    (item_id,),
+                )
+                pending_count = (cursor.fetchone() or {"cnt": 0})["cnt"]
+                if pending_count == 0:
+                    cursor.execute(
+                        "UPDATE items SET status = 'open' WHERE id = %s AND status = 'claim_requested'",
+                        (item_id,),
+                    )
             conn.commit()
         except Exception:
             conn.rollback()

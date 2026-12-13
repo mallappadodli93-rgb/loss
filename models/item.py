@@ -67,7 +67,7 @@ class ItemModel:
                 SELECT
                     COALESCE(SUM(CASE WHEN item_type = 'lost' THEN 1 ELSE 0 END), 0) AS total_lost,
                     COALESCE(SUM(CASE WHEN item_type = 'found' THEN 1 ELSE 0 END), 0) AS total_found,
-                    COALESCE(SUM(CASE WHEN status = 'recovered' THEN 1 ELSE 0 END), 0) AS total_recovered
+                    COALESCE(SUM(CASE WHEN status IN ('returned', 'recovered') THEN 1 ELSE 0 END), 0) AS total_recovered
                 FROM items
             """
             cursor.execute(query)
